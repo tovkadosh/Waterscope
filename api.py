@@ -148,5 +148,35 @@ def seasonal_cycle(lac_id):
     return jsonify({"waterbody_id": lac_id, "cycle": cycle})
 
 
+# --- Q8 (question avancée) : détection d'anomalies ---
+# Une mesure est anormale si elle s'éloigne trop de la moyenne du même mois de l'année
+# pour ce lac. On mesure cet écart en "z-score" : (valeur - moyenne) / écart-type.
+# Exemple : /api/analytics/anomalies?z=2
+@app.route("/api/analytics/anomalies")
+def anomalies():
+    from statistics import mean, pstdev
+    seuil_z = float(request.args.get("z", 2))
+    mesures = lire_mesures()
+
+    # 1. On range les surfaces par lac et par mois : {("lake_mead", "07"): [...], ...}
+    groupes = {}
+    for m in mesures:
+        cle = (m["waterbody_id"], m["timestamp"][5:7])
+        groupes.setdefault(cle, []).append(m["surface_area_hectares"])
+
+    # 2. Pour chaque mesure, on calcule son z-score dans son groupe
+    resultats = []
+    for m in mesures:
+        valeurs = groupes[(m["waterbody_id"], m["timestamp"][5:7])]
+        if len(valeurs) < 3 or pstdev(valeurs) == 0:   # pas assez d'historique
+            continue
+        z = (m["surface_area_hectares"] - mean(valeurs)) / pstdev(valeurs)
+        if abs(z) > seuil_z:
+            resultats.append({"waterbody_id": m["waterbody_id"], "date": m["timestamp"],
+                              "surface": m["surface_area_hectares"],
+                              "moyenne_du_mois": round(mean(valeurs), 1), "z_score": round(z, 2)})
+    return jsonify({"seuil_z": seuil_z, "anomalies": resultats})
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

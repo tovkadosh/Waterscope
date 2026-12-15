@@ -80,3 +80,15 @@ def test_q5_seasonal_cycle(monkeypatch):
     cycle = {c["mois"]: c["moyenne"] for c in rep.get_json()["cycle"]}
     assert cycle["07"] == 700.0                      # (1000 + 400) / 2
     assert cycle["01"] == 700.0                      # (900 + 500) / 2
+
+
+def test_q8_anomalies(monkeypatch):
+    c = client(monkeypatch)
+    # 5 mesures en juillet : 4 normales autour de 1000 ha, 1 très basse
+    juillets = [{"waterbody_id": "lac_a", "timestamp": f"{annee}-07-01", "surface_area_hectares": s}
+                for annee, s in [(2020, 1000.0), (2021, 1010.0), (2022, 990.0), (2023, 1005.0), (2024, 300.0)]]
+    monkeypatch.setattr(api, "lire_mesures", lambda lac_id=None: juillets)
+    rep = c.get("/api/analytics/anomalies?z=1.5")
+    anomalies = rep.get_json()["anomalies"]
+    assert len(anomalies) == 1
+    assert anomalies[0]["date"] == "2024-07-01"

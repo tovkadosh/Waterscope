@@ -28,3 +28,9 @@ risque = requests.get(f"{API_URL}/api/analytics/drought-risk",
                       params={"threshold": seuil, "months": mois}).json()
 st.caption(f"Date de référence : {risque['date_reference']}")
 st.dataframe(pd.DataFrame(risque["lacs"]))                       # tableau triable en cliquant
+
+# --- 3. Anomalies (question avancée n°8) ---
+st.subheader("Mesures anormales")
+z = st.slider("Sensibilité (z-score)", 1.0, 4.0, 2.0)
+anomalies = requests.get(f"{API_URL}/api/analytics/anomalies", params={"z": z}).json()
+st.dataframe(pd.DataFrame(anomalies["anomalies"]))
