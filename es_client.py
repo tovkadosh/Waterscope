@@ -1,4 +1,4 @@
-# Client Elasticsearch de WaterScope (calqué sur le TP Elasticsearch).
+# Client Elasticsearch de WaterScope 
 # Fonctions : santé du cluster, création de l'index, CRUD d'une mesure.
 import os
 from elasticsearch import Elasticsearch
