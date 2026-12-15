@@ -36,6 +36,17 @@ def liste_lacs():
     return jsonify({"lacs": lacs})
 
 
+# --- Fiche d'un lac : son nom et son polygone (pour la carte du dashboard) ---
+@app.route("/api/waterbodies/<lac_id>")
+def fiche_lac(lac_id):
+    rep = es.search(index=INDEX, query={"term": {"waterbody_id": lac_id}},
+                    sort=[{"timestamp": {"order": "desc"}}], size=1)
+    if not rep["hits"]["hits"]:
+        return jsonify({"erreur": "lac inconnu"}), 404
+    doc = rep["hits"]["hits"][0]["_source"]
+    return jsonify({"waterbody_id": lac_id, "name": doc["name"], "geometry": doc["geometry"]})
+
+
 # --- Q1 : série temporelle de la surface d'un lac ---
 # Exemple : /api/waterbodies/lake_mead/surface-area?start=2023-01-01&end=2024-12-31
 @app.route("/api/waterbodies/<lac_id>/surface-area")
@@ -176,6 +187,36 @@ def anomalies():
                               "surface": m["surface_area_hectares"],
                               "moyenne_du_mois": round(mean(valeurs), 1), "z_score": round(z, 2)})
     return jsonify({"seuil_z": seuil_z, "anomalies": resultats})
+
+
+# --- Style de la carte du dashboard : terre en vert, eau en bleu ---
+# Les formes (côtes, lacs, rivières, villes) viennent des tuiles gratuites de Carto ;
+# ici on choisit seulement les couleurs.
+@app.route("/api/carte-style")
+def carte_style():
+    carto = "carto"
+    style = {
+        "version": 8,
+        "sources": {carto: {"type": "vector",
+                            "url": "https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json"}},
+        "glyphs": "https://tiles.basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf",
+        "layers": [
+            {"id": "terre", "type": "background", "paint": {"background-color": "#8bc34a"}},
+            {"id": "eau", "type": "fill", "source": carto, "source-layer": "water",
+             "paint": {"fill-color": "#1e88e5"}},
+            {"id": "rivieres", "type": "line", "source": carto, "source-layer": "waterway",
+             "paint": {"line-color": "#1e88e5", "line-width": 1.5}},
+            {"id": "frontieres", "type": "line", "source": carto, "source-layer": "boundary",
+             "paint": {"line-color": "#558b2f", "line-dasharray": [2, 2]}},
+            {"id": "villes", "type": "symbol", "source": carto, "source-layer": "place",
+             "filter": ["in", "class", "city", "town"],
+             "layout": {"text-field": "{name}", "text-font": ["Montserrat Medium"], "text-size": 12},
+             "paint": {"text-color": "#1b3a1b", "text-halo-color": "#ffffff", "text-halo-width": 1}},
+        ],
+    }
+    reponse = jsonify(style)
+    reponse.headers["Access-Control-Allow-Origin"] = "*"   # autorise le dashboard à lire ce style
+    return reponse
 
 
 if __name__ == "__main__":

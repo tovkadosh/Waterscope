@@ -8,7 +8,8 @@ MESURES = [
     {"waterbody_id": "lac_a", "name": "Lac A", "timestamp": "2023-07-01", "surface_area_hectares": 1000.0},
     {"waterbody_id": "lac_a", "name": "Lac A", "timestamp": "2024-01-01", "surface_area_hectares": 900.0},
     {"waterbody_id": "lac_a", "name": "Lac A", "timestamp": "2024-01-20", "surface_area_hectares": 500.0},
-    {"waterbody_id": "lac_a", "name": "Lac A", "timestamp": "2024-07-01", "surface_area_hectares": 400.0},
+    {"waterbody_id": "lac_a", "name": "Lac A", "timestamp": "2024-07-01", "surface_area_hectares": 400.0,
+     "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}},
     {"waterbody_id": "lac_b", "name": "Lac B", "timestamp": "2024-07-01", "surface_area_hectares": 200.0},
 ]
 
@@ -92,3 +93,10 @@ def test_q8_anomalies(monkeypatch):
     anomalies = rep.get_json()["anomalies"]
     assert len(anomalies) == 1
     assert anomalies[0]["date"] == "2024-07-01"
+
+
+def test_fiche_lac(monkeypatch):
+    rep = client(monkeypatch).get("/api/waterbodies/lac_a")
+    data = rep.get_json()
+    assert data["name"] == "Lac A"
+    assert data["geometry"]["type"] == "Polygon"

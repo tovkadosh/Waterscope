@@ -40,7 +40,8 @@ Sentinel Hub  --->  ingestion.py  --->  Elasticsearch  --->  api.py (Flask)  ---
 | `sentinel.py` | Token Copernicus, evalscript NDWI, appel à la Statistical API |
 | `ingestion.py` | Boucle sur les mois de 2022 à 2024 pour Lake Mead, avec logs |
 | `api.py` | API Flask : questions 1 à 5 et 8 (lit seulement Elasticsearch) |
-| `dashboard.py` | Dashboard Streamlit : courbe, lacs à risque, anomalies |
+| `dashboard.py` | Dashboard Streamlit : carte, chiffres clés, courbe, onglets d'analyse |
+| `kibana_setup.py` | Crée la data view `waterbody_stats` dans Kibana |
 | `tests/test_api.py` | Tests Pytest de l'API avec des données mock |
 
 ## Installation
@@ -64,13 +65,22 @@ docker compose up -d --build           # lance l'API sur le port 5000
 .venv\Scripts\streamlit run dashboard.py
 ```
 
-Kibana : http://localhost:5601 (data view `waterbody_stats`, champ de temps `timestamp`).
+## Kibana
+
+```
+.venv\Scripts\python kibana_setup.py   # crée la data view waterbody_stats
+```
+
+Courbe : http://localhost:5601 > Visualize Library > Create visualization > Lens.
+Période « Last 5 years », `timestamp` en abscisse, médiane de `surface_area_hectares`
+en ordonnée, type « Line ». La carte du polygone se fait dans Maps (champ `geometry`).
 
 ## L'API
 
 | Question | Route |
 |---|---|
 | Liste des lacs | `GET /api/waterbodies` |
+| Fiche d'un lac (nom, polygone) | `GET /api/waterbodies/<id>` |
 | Ajouter un lac (lance l'ingestion) | `POST /api/waterbodies` avec `id`, `name`, `geometry`, `annee_debut`, `annee_fin` |
 | Q1 Série temporelle | `GET /api/waterbodies/<id>/surface-area?start=2023-01-01&end=2024-12-31` |
 | Q2 Actuel vs moyenne du même mois | `GET /api/waterbodies/<id>/vs-historical` |
