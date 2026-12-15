@@ -28,6 +28,14 @@ def ajouter_lac():
     return jsonify({"message": f"Lac {lac['id']} ingéré"}), 201
 
 
+# --- Liste des lacs suivis (pour la liste déroulante du dashboard) ---
+@app.route("/api/waterbodies")
+def liste_lacs():
+    rep = es.search(index=INDEX, size=0, aggs={"par_lac": {"terms": {"field": "waterbody_id"}}})
+    lacs = [b["key"] for b in rep["aggregations"]["par_lac"]["buckets"]]
+    return jsonify({"lacs": lacs})
+
+
 # --- Q1 : série temporelle de la surface d'un lac ---
 # Exemple : /api/waterbodies/lake_mead/surface-area?start=2023-01-01&end=2024-12-31
 @app.route("/api/waterbodies/<lac_id>/surface-area")

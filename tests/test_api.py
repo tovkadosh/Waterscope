@@ -38,6 +38,11 @@ def client(monkeypatch):
     return api.app.test_client()
 
 
+def test_liste_lacs(monkeypatch):
+    rep = client(monkeypatch).get("/api/waterbodies")
+    assert rep.get_json()["lacs"] == ["lac_a", "lac_b"]
+
+
 def test_q1_surface_area(monkeypatch):
     rep = client(monkeypatch).get("/api/waterbodies/lac_a/surface-area")
     assert rep.status_code == 200
