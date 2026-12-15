@@ -1,0 +1,7 @@
+# Identifiants secrets : ne jamais les envoyer sur GitHub
+.env
+
+# Fichiers créés automatiquement par Python
+__pycache__/
+.venv/
+.pytest_cache/
