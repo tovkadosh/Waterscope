@@ -22,5 +22,17 @@ services:
     depends_on:
       - elasticsearch
 
+  # Notre API Python (construite avec le Dockerfile)
+  app:
+    build: .
+    environment:
+      - ES_URL=http://elasticsearch:9200
+    env_file:
+      - .env                                    # identifiants Copernicus
+    ports:
+      - 5000:5000
+    depends_on:
+      - elasticsearch
+
 volumes:
   es_data:

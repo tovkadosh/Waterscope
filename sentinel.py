@@ -1,4 +1,4 @@
-# Mesure de la surface d'eau avec Sentinel Hub (calqué sur le TP Statistical API).
+# Mesure de la surface d'eau avec Sentinel Hub 
 import math
 import os
 import time
@@ -14,7 +14,7 @@ STATS_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
 SEUIL_NDWI = 0.0       # pixel = eau si NDWI > 0 (0,2 ratait une partie de l'eau)
 VISIBILITE_MIN = 0.6   # on ignore une période si moins de 60 % de la zone est visible
 
-# Evalscript du TP (partie 4) : exécuté sur le serveur, pour chaque pixel
+# Evalscript  : exécuté sur le serveur, pour chaque pixel
 EVALSCRIPT = """
 //VERSION=3
 function setup() {
@@ -38,7 +38,7 @@ function evaluatePixel(s) {
 """.replace("SEUIL", str(SEUIL_NDWI))
 
 
-# --- 1. Le token (TP partie 2), gardé en mémoire tant qu'il est valable ---
+# --- 1. Le token , gardé en mémoire tant qu'il est valable ---
 _token = None
 _token_fin = 0
 
@@ -59,7 +59,7 @@ def obtenir_token():
     return _token
 
 
-# --- 2. La surface du polygone (TP exercice 3.2) ---
+# --- 2. La surface du polygone  ---
 def surface_polygone_hectares(geometry):
     points = geometry["coordinates"][0]      # liste de [longitude, latitude]
     lat_moyenne = sum(p[1] for p in points) / len(points)
@@ -76,7 +76,7 @@ def surface_polygone_hectares(geometry):
     return surface_km2 * 100                 # 1 km² = 100 hectares
 
 
-# --- 3. La requête (TP parties 5 et 6) ---
+# --- 3. La requête  ---
 def demander_stats(geometry, date_debut, date_fin):
     payload = {
         "input": {
@@ -98,7 +98,7 @@ def demander_stats(geometry, date_debut, date_fin):
     return r.json()
 
 
-# --- 4. Lire la réponse (TP exercice 6.2) ---
+# --- 4. Lire la réponse  ---
 def extraire_mesures(reponse, surface_zone_ha):
     mesures = []
     for tranche in reponse["data"]:
